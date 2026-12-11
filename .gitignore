@@ -1,0 +1,6 @@
+/dist/
+/pc-checkup
+/pc-checkup.exe
+pc-checkup-*.html
+*.json
+!docs/*.json

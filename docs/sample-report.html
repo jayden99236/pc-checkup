@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC checkup: DEMO-LAPTOP</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --ink: #1c2330; --muted: #5d6675; --line: #e3e6eb;
+    --good: #1f9d55; --warn: #d98a00; --bad: #d63a3a; --accent: #2f6fde;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header .brand { color: var(--accent); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-top: 18px; }
+  .hero { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .ring { position: relative; width: 128px; height: 128px; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .num { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring .num b { font-size: 34px; line-height: 1; display: block; }
+  .verdict { font-size: 24px; font-weight: 600; margin: 0 0 4px; }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 24px; margin-top: 10px; }
+  .facts div span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .finding { display: grid; grid-template-columns: 74px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .finding:first-of-type { border-top: 0; padding-top: 0; }
+  .badge { font-size: 12px; font-weight: 700; text-transform: uppercase; text-align: center;
+           border-radius: 999px; padding: 3px 0; color: #fff; height: fit-content; }
+  .badge.good { background: var(--good); } .badge.warn { background: var(--warn); } .badge.bad { background: var(--bad); }
+  .finding b { display: block; }
+  .advice { margin-top: 4px; padding-left: 10px; border-left: 3px solid var(--line); }
+  .bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 6px 0 14px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .bar i.warn { background: var(--warn); } .bar i.bad { background: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border-top: 0; }
+  td.cmd { color: var(--muted); word-break: break-all; font-size: 12px; }
+  footer { margin-top: 22px; font-size: 13px; color: var(--muted); text-align: center; }
+  @media print { body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span class="brand">SpeedFix PC Care</span> · PC health report</h1>
+    <span class="muted">11 December 2026, 14:00</span>
+  </header>
+
+  <section class="card hero">
+    <div class="ring">
+      <svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">
+        <circle cx="64" cy="64" r="52" fill="none" stroke="#e3e6eb" stroke-width="12"/>
+        <circle cx="64" cy="64" r="52" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"
+                class="bad" stroke-dasharray="326.7" stroke-dashoffset="235.2"/>
+      </svg>
+      <div class="num"><div><b>28</b><span class="muted">/ 100</span></div></div>
+    </div>
+    <div>
+      <p class="verdict bad">Needs work</p>
+      <div class="muted">6 things to fix, worst first below.</div>
+      <div class="facts">
+        <div><span>Computer</span>DEMO-LAPTOP</div>
+        <div><span>System</span>Windows 10 Home 22H2 (build 19045)</div>
+        <div><span>Processor</span>Intel(R) Core(TM) i3-7020U CPU @ 2.30GHz (4 threads)</div>
+        <div><span>Memory</span>4.0 GB, 90% in use</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Findings</h2>
+    
+    <div class="finding">
+      <span class="badge bad">Fix</span>
+      <div>
+        <b>Memory in use</b>
+        <span class="muted">90% in use (380 MB free) when the check ran.</span>
+        <div class="advice">Windows is likely swapping to disk. Close unused programs and cut down startup apps.</div>
+      </div>
+    </div>
+    
+    <div class="finding">
+      <span class="badge bad">Fix</span>
+      <div>
+        <b>Free space on C:\</b>
+        <span class="muted">14.0 GB free of 237 GB (5%).</span>
+        <div class="advice">Almost full. Updates can fail and the PC slows down. Clear temp files, empty the Recycle Bin and move photos or videos off this drive.</div>
+      </div>
+    </div>
+    
+    <div class="finding">
+      <span class="badge warn">Check</span>
+      <div>
+        <b>Installed memory</b>
+        <span class="muted">4.0 GB of RAM installed.</span>
+        <div class="advice">Fine for light use, but slow with many browser tabs. 8 GB or more is recommended.</div>
+      </div>
+    </div>
+    
+    <div class="finding">
+      <span class="badge warn">Check</span>
+      <div>
+        <b>Time since restart</b>
+        <span class="muted">Running for 23 days, 5 hours.</span>
+        <div class="advice">Restart the PC. Fast Startup means &#34;Shut down&#34; doesn&#39;t fully reset Windows, so a restart clears leaks and finishes updates.</div>
+      </div>
+    </div>
+    
+    <div class="finding">
+      <span class="badge warn">Check</span>
+      <div>
+        <b>Temporary files</b>
+        <span class="muted">3.4 GB in 18412 files.</span>
+        <div class="advice">Safe to clear with Settings &gt; Storage &gt; Temporary files.</div>
+      </div>
+    </div>
+    
+    <div class="finding">
+      <span class="badge warn">Check</span>
+      <div>
+        <b>Startup programs</b>
+        <span class="muted">14 programs start automatically.</span>
+        <div class="advice">Some of these can probably be turned off in Task Manager &gt; Startup apps to speed up sign-in.</div>
+      </div>
+    </div>
+    
+    <div class="finding">
+      <span class="badge good">OK</span>
+      <div>
+        <b>Free space on D:\</b>
+        <span class="muted">402 GB free of 931 GB (43%).</span>
+        
+      </div>
+    </div>
+    
+  </section>
+
+  
+  <section class="card">
+    <h2>Drives</h2>
+    
+    <div><b>C:\</b> <span class="muted">14.0 GB free of 237 GB</span></div>
+    <div class="bar"><i style="width: 94%" class="bad"></i></div>
+    
+    <div><b>D:\</b> <span class="muted">402 GB free of 931 GB</span></div>
+    <div class="bar"><i style="width: 56%" class=""></i></div>
+    
+  </section>
+  
+
+  
+  <section class="card">
+    <h2>Programs that start automatically (14)</h2>
+    <table>
+      <tr><th>Name</th><th>Where it's set</th></tr>
+      
+      <tr><td>OneDrive</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>Spotify</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>Discord</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>Steam</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>EpicGamesLauncher</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>Microsoft Teams</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>Zoom</td><td class="muted">HKCU\...\Run</td></tr>
+      
+      <tr><td>AdobeGCInvoker-1.0</td><td class="muted">HKLM\...\Run</td></tr>
+      
+      <tr><td>SecurityHealth</td><td class="muted">HKLM\...\Run</td></tr>
+      
+      <tr><td>RtkAudUService</td><td class="muted">HKLM\...\Run</td></tr>
+      
+      <tr><td>iTunesHelper</td><td class="muted">HKLM\...\Run</td></tr>
+      
+      <tr><td>CCleaner Smart Cleaning</td><td class="muted">HKLM\...\Run</td></tr>
+      
+      <tr><td>uTorrent.lnk</td><td class="muted">Startup folder (user)</td></tr>
+      
+      <tr><td>Send to OneNote.lnk</td><td class="muted">Startup folder (user)</td></tr>
+      
+    </table>
+  </section>
+  
+
+  
+
+  <footer>
+    Made with pc-checkup dev. This check only reads information; nothing on the computer was changed.
+  </footer>
+</main>
+</body>
+</html>

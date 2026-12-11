@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC checkup: {{.Snapshot.Hostname}}</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --ink: #1c2330; --muted: #5d6675; --line: #e3e6eb;
+    --good: #1f9d55; --warn: #d98a00; --bad: #d63a3a; --accent: #2f6fde;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header .brand { color: var(--accent); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-top: 18px; }
+  .hero { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+  .ring { position: relative; width: 128px; height: 128px; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .num { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .ring .num b { font-size: 34px; line-height: 1; display: block; }
+  .verdict { font-size: 24px; font-weight: 600; margin: 0 0 4px; }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 4px 24px; margin-top: 10px; }
+  .facts div span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .finding { display: grid; grid-template-columns: 74px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .finding:first-of-type { border-top: 0; padding-top: 0; }
+  .badge { font-size: 12px; font-weight: 700; text-transform: uppercase; text-align: center;
+           border-radius: 999px; padding: 3px 0; color: #fff; height: fit-content; }
+  .badge.good { background: var(--good); } .badge.warn { background: var(--warn); } .badge.bad { background: var(--bad); }
+  .finding b { display: block; }
+  .advice { margin-top: 4px; padding-left: 10px; border-left: 3px solid var(--line); }
+  .bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 6px 0 14px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .bar i.warn { background: var(--warn); } .bar i.bad { background: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border-top: 0; }
+  td.cmd { color: var(--muted); word-break: break-all; font-size: 12px; }
+  footer { margin-top: 22px; font-size: 13px; color: var(--muted); text-align: center; }
+  @media print { body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>{{if .Brand}}<span class="brand">{{.Brand}}</span> · {{end}}PC health report</h1>
+    <span class="muted">{{.Snapshot.CollectedAt.Format "2 January 2006, 15:04"}}</span>
+  </header>
+
+  <section class="card hero">
+    <div class="ring">
+      <svg width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">
+        <circle cx="64" cy="64" r="52" fill="none" stroke="#e3e6eb" stroke-width="12"/>
+        <circle cx="64" cy="64" r="52" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"
+                class="{{.Tone}}" stroke-dasharray="{{circ}}" stroke-dashoffset="{{ring .Score}}"/>
+      </svg>
+      <div class="num"><div><b>{{.Score}}</b><span class="muted">/ 100</span></div></div>
+    </div>
+    <div>
+      <p class="verdict {{.Tone}}">{{.Label}}</p>
+      <div class="muted">{{if .Problems}}{{.Problems}} thing{{if gt .Problems 1}}s{{end}} to fix, worst first below.{{else}}Nothing needs fixing right now.{{end}}</div>
+      <div class="facts">
+        <div><span>Computer</span>{{.Snapshot.Hostname}}</div>
+        <div><span>System</span>{{.Snapshot.OS}}</div>
+        <div><span>Processor</span>{{if .Snapshot.CPU}}{{.Snapshot.CPU}}{{else}}Unknown{{end}} ({{.Snapshot.Cores}} threads)</div>
+        <div><span>Memory</span>{{if .Snapshot.MemTotal}}{{bytes .Snapshot.MemTotal}}, {{memUsedPct .Snapshot}}% in use{{else}}Unknown{{end}}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Findings</h2>
+    {{range .Findings}}
+    <div class="finding">
+      <span class="badge {{.Severity}}">{{if eq .Severity.String "good"}}OK{{else if eq .Severity.String "warn"}}Check{{else}}Fix{{end}}</span>
+      <div>
+        <b>{{.Title}}</b>
+        <span class="muted">{{.Detail}}</span>
+        {{if .Advice}}<div class="advice">{{.Advice}}</div>{{end}}
+      </div>
+    </div>
+    {{end}}
+  </section>
+
+  {{if .Snapshot.Disks}}
+  <section class="card">
+    <h2>Drives</h2>
+    {{range .Snapshot.Disks}}{{$u := usedPct .}}
+    <div><b>{{.Mount}}</b> <span class="muted">{{bytes .Free}} free of {{bytes .Total}}</span></div>
+    <div class="bar"><i style="width: {{$u}}%" class="{{if ge $u 90}}bad{{else if ge $u 80}}warn{{end}}"></i></div>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{if .Snapshot.Startup}}
+  <section class="card">
+    <h2>Programs that start automatically ({{len .Snapshot.Startup}})</h2>
+    <table>
+      <tr><th>Name</th><th>Where it's set</th></tr>
+      {{range .Snapshot.Startup}}
+      <tr><td>{{.Name}}{{if .Command}}<div class="cmd">{{.Command}}</div>{{end}}</td><td class="muted">{{.Source}}</td></tr>
+      {{end}}
+    </table>
+  </section>
+  {{end}}
+
+  {{if .Snapshot.Notes}}
+  <section class="card">
+    <h2>Notes</h2>
+    {{range .Snapshot.Notes}}<div class="muted">{{.}}</div>{{end}}
+  </section>
+  {{end}}
+
+  <footer>
+    Made with pc-checkup {{.Version}}. This check only reads information; nothing on the computer was changed.
+  </footer>
+</main>
+</body>
+</html>
